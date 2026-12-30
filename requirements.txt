@@ -1,1 +1,6 @@
+torch==2.9.1
 scikit-learn==1.8.0
+numpy>=2,<3
+plotly>=6,<7
+streamlit>=1.45,<2
+matplotlib>=3.9,<4
