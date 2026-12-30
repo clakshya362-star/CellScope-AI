@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CellScope | Model comparison</title>
+<style>
+body{margin:5vh auto;padding:0 5%;max-width:900px;background:#0a1424;color:#eff5ff;font:17px/1.5 system-ui}small,label{color:#70e4cf;font-weight:600}h1{font-size:clamp(32px,6vw,58px);letter-spacing:-2px;margin:10px 0}p,footer{color:#b4c5da}section{background:#15263c;padding:22px;border-radius:18px;margin:24px 0}input{width:100%;accent-color:#70e4cf}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}div{padding:20px;border:1px solid #38506c;border-radius:16px}h2{font-size:21px;margin:0}b{float:right}meter{display:block;width:100%;height:17px;margin-bottom:14px}meter::-webkit-meter-optimum-value{background:#70e4cf}strong{color:#ffbc88}footer{font-size:14px;margin-top:28px}
+</style>
+<small>CELLSCOPE &nbsp; / &nbsp; LAKSHYA CHAUHAN</small>
+<h1>What does a model miss?</h1>
+<p>569 samples · 30 cell nucleus measurements · 5-fold cross-validation</p>
+<section><label for=t>Decision threshold <b id=value></b></label>
+<input type=range min=1 max=99 value=50 id=t>
+Samples scoring at or above this threshold count as positive. Move the slider to compare errors.</section>
+<article id=cards aria-live=polite></article>
+<footer>Wisconsin Diagnostic Breast Cancer dataset · 212 malignant and 357 benign samples. Each score comes from a model trained on the other four folds. ROC AUC measures ranking across thresholds. Scores are uncalibrated. Educational benchmark only, with no clinical validation.</footer>
+<script>
+const data=DATA_HERE;
+const slider=document.querySelector('#t');
+function draw(){
+ const threshold=slider.value/100;
+ document.querySelector('#value').textContent=threshold.toFixed(2);
+ document.querySelector('#cards').innerHTML=Object.entries(data.models).map(([name,m])=>{
+ let tp=0,fp=0;
+ m.scores.forEach((s,i)=>{if(s>=threshold){if(data.labels[i])tp++;else fp++}});
+ const bar=(label,x)=>label+'<b>'+(100*x).toFixed(1)+'%</b><meter aria-label="'+label+'" value="'+x+'"></meter>';
+ return '<div><h2>'+name+'</h2><p>ROC AUC '+m.auc.toFixed(3)+'</p>'+bar('Sensitivity',tp/212)+bar('Specificity',(357-fp)/357)+bar('Accuracy',(tp+357-fp)/569)+'<strong>'+(212-tp)+' missed · '+fp+' false alarms</strong><br>'+tp+' true positives · '+(357-fp)+' true negatives</div>'
+ }).join('')
+}
+slider.oninput=draw;draw()
+</script>
